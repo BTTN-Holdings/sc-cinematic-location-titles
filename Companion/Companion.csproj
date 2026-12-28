@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>SC Cinematic Location Titles</AssemblyName>
+    <RootNamespace>Cinematic</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>orbit.ico</ApplicationIcon>
+    <Version>0.3.0</Version>
+    <PublishReadyToRun>false</PublishReadyToRun>
+    <NuGetAudit>true</NuGetAudit>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Google.Protobuf" Version="3.37.1"/>
+    <PackageReference Include="Grpc.Net.Client" Version="2.85.0"/>
+    <PackageReference Include="Grpc.Tools" Version="2.86.0" PrivateAssets="all"/>
+    <Protobuf Include="../sdk/proto/**/*.proto" ProtoRoot="../sdk/proto" GrpcServices="Client"/>
+    <InternalsVisibleTo Include="Checks"/>
+    <Content Include="../sdk/LICENSE;../sdk/NOTICE" Link="SDK/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"/>
+  </ItemGroup>
+</Project>

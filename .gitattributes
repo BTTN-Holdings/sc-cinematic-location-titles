@@ -1,0 +1,5 @@
+* text=auto
+*.png binary
+*.ico binary
+# Preserve upstream files byte for byte on Windows.
+sdk/** -text

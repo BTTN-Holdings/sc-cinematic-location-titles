@@ -1,0 +1,57 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <SolidColorBrush x:Key="Quiet" Color="#A1A4B5"/>
+  <SolidColorBrush x:Key="Purple" Color="#C3AEFF"/>
+  <Style x:Key="Tag" TargetType="TextBlock">
+   <Setter Property="FontSize" Value="11"/><Setter Property="FontWeight" Value="SemiBold"/>
+   <Setter Property="Foreground" Value="{StaticResource Quiet}"/>
+  </Style>
+  <Style TargetType="Button">
+   <Setter Property="Background" Value="#1C1E26"/><Setter Property="BorderBrush" Value="#343640"/>
+   <Setter Property="Foreground" Value="#F1F1F7"/><Setter Property="Padding" Value="13,8"/>
+   <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border x:Name="Body" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+       BorderThickness="1" CornerRadius="7" Padding="{TemplateBinding Padding}">
+     <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Body" Property="BorderBrush" Value="#E2D6FF"/><Setter TargetName="Body" Property="Opacity" Value=".87"/></Trigger>
+     <Trigger Property="IsPressed" Value="True"><Setter TargetName="Body" Property="Opacity" Value=".65"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Body" Property="Opacity" Value=".5"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="ComboBoxItem">
+   <Setter Property="Foreground" Value="#F1F1F7"/><Setter Property="Padding" Value="12,5"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBoxItem">
+    <Border x:Name="Item" Background="Transparent" Padding="{TemplateBinding Padding}">
+     <ContentPresenter/>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsSelected" Value="True"><Setter TargetName="Item" Property="Background" Value="#4C4069"/></Trigger>
+     <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Item" Property="Background" Value="#353742"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+
+ <Style TargetType="ComboBox">
+  <Setter Property="Foreground" Value="White"/>
+  <Setter Property="Height" Value="39"/>
+  <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBox"><Grid>
+      <ToggleButton Focusable="False" Cursor="Hand" IsChecked="{Binding IsDropDownOpen,RelativeSource={RelativeSource TemplatedParent},Mode=TwoWay}">
+       <ToggleButton.Template><ControlTemplate TargetType="ToggleButton">
+        <Border x:Name="Face" Background="#1C1E26" BorderBrush="#373944" BorderThickness="1" CornerRadius="7">
+         <Path Data="M0,0 L5,5 10,0" Stroke="#CBCBD5" StrokeThickness="1.5" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="13"/>
+        </Border>
+        <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="BorderBrush" Value="#AC99DF"/></Trigger></ControlTemplate.Triggers>
+       </ControlTemplate></ToggleButton.Template>
+      </ToggleButton>
+      <TextBlock Text="{Binding SelectedItem,RelativeSource={RelativeSource TemplatedParent}}" Margin="13,0,34,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" IsHitTestVisible="False"/>
+      <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False">
+       <Border Background="#202129" BorderThickness="1" BorderBrush="#474957" CornerRadius="5" Width="{TemplateBinding ActualWidth}" MaxHeight="220">
+        <ScrollViewer CanContentScroll="True" VerticalScrollBarVisibility="Auto"><ItemsPresenter/></ScrollViewer>
+       </Border>
+      </Popup>
+     </Grid></ControlTemplate></Setter.Value></Setter>
+ </Style>
+</ResourceDictionary>
