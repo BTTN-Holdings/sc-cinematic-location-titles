@@ -19,6 +19,7 @@
     <PackageReference Include="Grpc.Tools" Version="2.86.0" PrivateAssets="all"/>
     <Protobuf Include="../sdk/proto/**/*.proto" ProtoRoot="../sdk/proto" GrpcServices="Client"/>
     <InternalsVisibleTo Include="Checks"/>
+    <Content Include="../LICENSE;../NOTICE" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"/>
     <Content Include="../sdk/LICENSE;../sdk/NOTICE" Link="SDK/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"/>
   </ItemGroup>
   <!-- WPF's temporary assembly also needs the generated telemetry types on a clean RID-specific publish. -->

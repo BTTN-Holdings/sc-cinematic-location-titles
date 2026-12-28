@@ -64,6 +64,14 @@ No distance or dwell threshold applies. The first new ID triggers immediately. D
 
 Only the documented read-only TelemetryStream RPC is called, over HTTP/2 to 127.0.0.1 port 2942 with redirects and proxies disabled. The local connection is unencrypted. The game receives its telemetry passphrase for authentication. The companion keeps no credential file, telemetry log, or location history on disk. It uses the live location, a short in-memory repeat filter, the last displayed change and a set of observed names and record IDs for local search. Closing the app releases session state. Saved rules contain only the system, name or ID selector, title and subtitle in %LOCALAPPDATA%\SC Cinematic Location Titles\titles.json. Font, effects, shadow and alignment are stored in %LOCALAPPDATA%\SC Cinematic Location Titles\appearance.txt. To reset the app, close it and remove the relevant preference file. No external recipients, uploads, or analytics. For support, [open an issue](https://github.com/BTTN-Holdings/sc-cinematic-location-titles/issues/new). For privacy questions, ask [the maintainers](https://github.com/BTTN-Holdings/sc-cinematic-location-titles/issues/new) for a private follow-up without including personal information. Never post a passphrase, raw telemetry or personal details in an issue.
 
+## License and credits
+
+[extrakerned](https://github.com/extrakerned) created SC Cinematic Location Titles. Copyright © 2026 BTTN Holdings LLC.
+
+The original companion and test code are licensed under the [Apache License 2.0](LICENSE). You can use, modify and share that code. When redistributing it, include the license, preserve applicable credits from [NOTICE](NOTICE) and clearly mark any files you changed.
+
+The bundled Star Citizen SDK materials have their own [license](sdk/LICENSE) and [notice](sdk/NOTICE). Keep both with any copies of those materials. RSI requires Star Citizen integrations and their features to remain free unless you have prior written permission for commercial use.
+
 ## Build and verify
 
 Use Windows x64 with the .NET 8 SDK, Windows Desktop Runtime 8 and ASP.NET Core Runtime 8. Run in PowerShell at the project root. The first build restores packages from NuGet. The official telemetry schemas are included with their [licence](sdk/LICENSE) and [notice](sdk/NOTICE). No separate SDK download, game installation, or passphrase is required for the checks.
