@@ -6,6 +6,8 @@ See a cinematic title when you arrive at a named location in Star Citizen. This 
 
 Unofficial and independent. Neither RSI nor Cloud Imperium Games endorses or supports this project.
 
+Thanks to [u/plot12340](https://www.reddit.com/user/plot12340/), whose Reddit post inspired the idea of showing cinematic location titles when you arrive in Star Citizen.
+
 ![Supervisor Station title with Pyro effects](previews/v0.3.2/Supervisor-Station-3-4.png)
 
 [Settings](previews/v0.3.2/Settings-Pyro.png) · [Left alignment](previews/v0.3.2/Settings-Left.png) · [Location search](previews/v0.3.2/Location-search.png) · [Title overrides](previews/v0.3.2/Overrides.png) · [Nyx](previews/v0.3.0/Nyx-settled.png) · [Stanton](previews/v0.3.0/Stanton-settled.png) · [Pyro glitch](previews/v0.3.2/Pyro-motion.png)
