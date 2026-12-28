@@ -10,7 +10,7 @@ namespace Cinematic;
 
 public partial class MainWindow : Window
 {
-    internal const string Caption="SC Cinematic Location Titles · v0.3";
+    internal const string Caption="SC Cinematic Location Titles · v0.3.2";
     static readonly string SettingsFile=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "SC Cinematic Location Titles","appearance.txt");
     static readonly Brush Green=TitleArt.Paint(116,220,184);
@@ -19,16 +19,21 @@ public partial class MainWindow : Window
     CancellationTokenSource? connection;
     nint game,hwnd;
     bool ready;
-    readonly TitleOverrides titles;
+    TitleOverrides titles;
+    readonly LocationSearch search=new();
     Target? last;
     Target selected=Target.Samples[3];
     internal Place SelectedSample => titles.Apply(selected);
     string Face => TypefacePicker.SelectedItem as string ?? "Bahnschrift";
+    readonly string appearance;
+    bool ShadowOn => Shadows.IsChecked==true;
+    bool AlignLeft => AlignmentPicker.SelectedIndex==1;
     bool Animate => Effects.IsChecked==true;
 
     public MainWindow() : this(new TitleOverrides(Path.Combine(Path.GetDirectoryName(SettingsFile)!,"titles.json"))) {}
-    internal MainWindow(TitleOverrides preferences)
+    internal MainWindow(TitleOverrides preferences,string? appearanceFile=null)
     {
+        appearance=appearanceFile ?? SettingsFile;
         titles=preferences;
         InitializeComponent();
         Title=Caption;
@@ -36,13 +41,17 @@ public partial class MainWindow : Window
         Scene.ImageSource=Sky.Create();
         var fonts=Fonts.SystemFontFamilies.Select(f=>f.Source).Distinct().OrderBy(s=>s).ToArray();
         TypefacePicker.ItemsSource=fonts;
+        AlignmentPicker.ItemsSource=new[]{"Center","Left"};
+        AlignmentPicker.SelectedIndex=0;
         string face="Bahnschrift";
         try
         {
-            if (File.Exists(SettingsFile) && File.ReadAllLines(SettingsFile) is [var saved,var effects])
+            if (File.Exists(appearance) && File.ReadAllLines(appearance) is [var saved,var effects,.. var extra])
             {
                 face=saved;
                 Effects.IsChecked=effects!="off";
+                Shadows.IsChecked=extra.FirstOrDefault()!="off";
+                AlignmentPicker.SelectedIndex=extra.ElementAtOrDefault(1)=="left"?1:0;
             }
         }
         catch(Exception ex) when(ex is IOException or UnauthorizedAccessException) { }
@@ -52,10 +61,12 @@ public partial class MainWindow : Window
             int dark=1;
             Desktop.DwmSetWindowAttribute(hwnd,20,ref dark,4);
         };
+        Deactivated+=(_,_)=>Reveal(false);
         scan.Tick+=(_,_)=>Detect();
         Loaded+=(_,_)=>{ Detect(); scan.Start(); };
         Closed+=(_,_)=>{
             ready=false;
+            Reveal(false); Secret.Clear();
             connection?.Cancel();
             scan.Stop(); Stage.Stop(); overlay.Stop(); overlay.Close();
         };
@@ -77,25 +88,27 @@ public partial class MainWindow : Window
         Preview(false);
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(SettingsFile)!);
-            File.WriteAllLines(SettingsFile,[Face,Animate?"on":"off"]);
+            Directory.CreateDirectory(Path.GetDirectoryName(appearance)!);
+            File.WriteAllLines(appearance,[Face,Animate?"on":"off",ShadowOn?"on":"off",AlignLeft?"left":"center"]);
         }
         catch(Exception ex) when(ex is IOException or UnauthorizedAccessException)
         { Hint.Text="Appearance changes apply to this session only."; }
     }
     void Sample(object sender,RoutedEventArgs e)
     {
-        selected=Target.Samples[int.Parse((string)((Button)sender).Tag)];
-        Preview(false);
+        SelectSample(Target.Samples[int.Parse((string)((Button)sender).Tag)]);
+    }
+    internal void SelectSample(Target value,double? still=null)
+    {
+        selected=value;
+        Preview(false,still);
     }
     void EditTitles(object sender,RoutedEventArgs e)
     {
-        var editor=new TitleEditor(titles,selected,last,Face,Animate,Scene.ImageSource) {Owner=this};
-        if (editor.ShowDialog()==true)
-        {
-            selected=editor.Result!;
-            Preview(false,2.6);
-        }
+        titles=titles.Reload();
+        var editor=new TitleEditor(titles,selected,last,Face,Animate,Scene.ImageSource,search,ShadowOn,AlignLeft) {Owner=this};
+        editor.ShowDialog();
+        if (editor.Result is { } saved) SelectSample(saved,2.6);
     }
     void GamePreview(object sender,RoutedEventArgs e) { Detect(); Preview(true); }
     void Preview(bool onGame,double? still=null)
@@ -104,21 +117,53 @@ public partial class MainWindow : Window
         ShowGame.ToolTip=$"Play {sample.Name} over the visible game window";
         StageLabel.Text="PREVIEW";
         int selection=Array.FindIndex(Target.Samples,x=>x.NameKey==selected.NameKey);
-        Button[] buttons=[Nyx,Stanton,Pyro,Orbituary,Supervisor];
-        for(int i=0;i<buttons.Length;i++)
+        foreach(Button button in Samples.Children)
         {
-            buttons[i].Background=i==selection?TitleArt.Paint(48,41,68):TitleArt.Paint(28,30,38);
-            buttons[i].BorderBrush=i==selection?(Brush)FindResource("Purple"):TitleArt.Paint(52,54,64);
+            bool active=int.Parse((string)button.Tag)==selection;
+            button.Background=active?TitleArt.Paint(48,41,68):TitleArt.Paint(28,30,38);
+            button.BorderBrush=active?(Brush)FindResource("Purple"):TitleArt.Paint(52,54,64);
         }
-        EffectsText.Text=Animate?"Automatic by system":"Static for 4 seconds";
-        NyxSub.Text=Animate?"Nyx · Sweep":"Nyx · Static";
-        StantonSub.Text=Animate?"Stanton · Fade":"Stanton · Static";
-        OrbituarySub.Text=SupervisorSub.Text=PyroSub.Text=Animate?"Pyro · Glitch":"Pyro · Static";
+        Stage.DropShadow=ShadowOn;
+        Stage.AlignLeft=AlignLeft;
+        ShadowText.Text=ShadowOn?"On":"Off";
+        EffectsText.Text=Animate?"Automatic":"200 ms fade";
+        NyxSub.Text=Animate?"Nyx · Sweep":"Nyx · Simple fade";
+        StantonSub.Text=Animate?"Stanton · Fade":"Stanton · Simple fade";
+        OrbituarySub.Text=Animate?"Pyro · Glitch":"Pyro · Simple fade";
         Stage.Play(sample,Face,Animate,true,still);
-        if (onGame) overlay.Play(game,hwnd,sample,Face,Animate);
+        if (onGame) overlay.Play(game,hwnd,sample,Face,Animate,ShadowOn,AlignLeft);
+    }
+    // Keep the PasswordBox and its selection in place during a momentary reveal.
+    internal void Reveal(bool show)
+    {
+        show=show && Secret.IsEnabled && connection==null;
+        ClearText.Text=show?Secret.Password:string.Empty;
+        Secret.Opacity=show?0:1;
+        Revealed.Visibility=show?Visibility.Visible:Visibility.Collapsed;
+        if (show) Revealed.ScrollToRightEnd();
+    }
+    void Mask(object sender,RoutedEventArgs e) => Reveal(false);
+    void PressEye(object sender,MouseButtonEventArgs e)
+    {
+        e.Handled=true;
+        Secret.Focus();
+        if (Eye.CaptureMouse()) Reveal(true);
+    }
+    void ReleaseEye(object sender,MouseButtonEventArgs e)
+    {
+        e.Handled=true;
+        Reveal(false);
+        Eye.ReleaseMouseCapture();
+    }
+    void EyeKey(object sender,KeyEventArgs e)
+    {
+        if (e.Key!=Key.Space) return;
+        if (!e.IsRepeat) Reveal(e.IsDown);
+        e.Handled=true;
     }
     void SecretChanged(object sender,RoutedEventArgs e)
     {
+        Reveal(false);
         using var masked=Secret.SecurePassword;
         Placeholder.Visibility=masked.Length==0 ? Visibility.Visible:Visibility.Hidden;
     }
@@ -143,21 +188,23 @@ public partial class MainWindow : Window
         Preview(false);
         StageLabel.Text="LAST ARRIVAL";
         if (game==0) Detect();
-        overlay.Play(game,hwnd,place,Face,Animate);
+        overlay.Play(game,hwnd,place,Face,Animate,ShadowOn,AlignLeft);
     }
     async void Toggle(object sender,RoutedEventArgs e)
     {
+        Reveal(false);
         if (connection!=null) { connection.Cancel(); return; }
         if (string.IsNullOrWhiteSpace(Secret.Password))
         {
             Hint.Text="Enter the passphrase from Star Citizen’s Game Telemetry settings.";
             Secret.Focus(); return;
         }
+        titles=titles.Reload();
         using var current=new CancellationTokenSource();
         connection=current;
         Connect.Content="Cancel";
         Status.Text="Connecting…"; Status.Foreground=(Brush)FindResource("Purple");
-        Secret.IsEnabled=false;
+        Eye.IsEnabled=Secret.IsEnabled=false;
         Hint.Text="Waiting for the first telemetry frame…";
         string message="Stream closed. Connect again when ready.";
         void Update(Action action)
@@ -167,7 +214,7 @@ public partial class MainWindow : Window
         try
         {
             var listening=Telemetry.Listen(Secret.Password.Trim(),()=>Update(Live),
-                place=>Update(()=>Display(place)),current.Token);
+                place=>Update(()=>Display(place)),current.Token,locations:search);
             Secret.Clear();
             await listening;
         }
@@ -178,7 +225,7 @@ public partial class MainWindow : Window
             if (ready)
             {
                 overlay.Stop();
-                Secret.IsEnabled=true; Connect.Content="Connect";
+                Eye.IsEnabled=Secret.IsEnabled=true; Connect.Content="Connect";
                 Status.Text="Disconnected"; Status.Foreground=(Brush)FindResource("Quiet");
                 Hint.Text=current.IsCancellationRequested?"Read-only on this PC. Your passphrase is never saved.":message;
             }

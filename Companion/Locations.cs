@@ -3,17 +3,18 @@ using System.Text.RegularExpressions;
 
 namespace Cinematic;
 
-internal enum Motion { Static, Eclipse, Fade, Glitch }
+internal enum Motion { SimpleFade, Eclipse, Fade, Glitch }
 
 internal record Place(string Name, string Context, Motion Style)
 {
     public static readonly Place Orbituary = new("Orbituary", "Bloom  ·  Pyro", Motion.Glitch);
+    public static readonly Place Pyam = new(Target.Pyam,"Pyro",Motion.Glitch);
     public static readonly Place Supervisor = new("SUPERVISOR STATION 3-4", "PYROTECHNIC AMALGAMATED · PYRO", Motion.Glitch);
     public static readonly Place[] Samples = [
         new("Levski", "Delamar  ·  Nyx", Motion.Eclipse),
         new("Orison", "Crusader  ·  Stanton", Motion.Fade),
         new("Ruin Station", "Terminus  ·  Pyro", Motion.Glitch),
-        Orbituary, Supervisor
+        Orbituary, Pyam
     ];
 
     public string Subtitle => Context.ToUpper(System.Globalization.CultureInfo.CurrentCulture);
@@ -31,17 +32,15 @@ internal static partial class PyroStations
 
     internal static Place? Match(LocationName entry)
     {
-        if (Supervisor().IsMatch(entry.DisplayName) || Supervisor().IsMatch(entry.Id) ||
-            entry.Id.Equals("72c33c95-4420-4f8a-9811-f42c47f5b152",StringComparison.OrdinalIgnoreCase))
-            return Place.Supervisor;
-        if (Orbit().IsMatch(entry.DisplayName) || Orbit().IsMatch(entry.Id) ||
-            entry.Id.Equals("28e220ba-ba74-42eb-bae5-382475eba65d",StringComparison.OrdinalIgnoreCase))
+        if (Supervisor().IsMatch(entry.DisplayName) || Supervisor().IsMatch(entry.Id))
+            return Place.Pyam;
+        if (Orbit().IsMatch(entry.DisplayName) || Orbit().IsMatch(entry.Id))
             return Place.Orbituary;
         return null;
     }
 }
 
-internal sealed class ArrivalTracker
+internal sealed class ArrivalTracker(LocationSearch? locations=null)
 {
     internal Target? LastArrival { get; private set; }
     ulong? sequence;
@@ -60,6 +59,7 @@ internal sealed class ArrivalTracker
         // arrival. Leave the last arrival intact when only the root remains.
         if (path is not { Count: > 1 }) return null;
         var systemNode = path[0];
+        var scope=Target.Scope(systemNode);
         int i = -1;
         Place? station = null;
         // A first frame inside a station may already include a clinic or a hangar.
@@ -67,9 +67,12 @@ internal sealed class ArrivalTracker
         for (int p=1; p<path.Count; p++)
         {
             if (RepeatsSystem(path[p],systemNode)) continue;
-            station = PyroStations.Match(path[p]);
-            if (station != null) { i=p; break; }
-            if (!string.IsNullOrWhiteSpace(path[p].DisplayName)) i=p;
+            if (station==null)
+            {
+                station = PyroStations.Match(path[p]);
+                if (station!=null || !string.IsNullOrWhiteSpace(path[p].DisplayName)) i=p;
+            }
+            locations?.Observe(station!=null && p==i ? "Pyro" : scope,path[p]);
         }
         if (i < 0) return null;
 
@@ -87,10 +90,11 @@ internal sealed class ArrivalTracker
         last = id;
         Place Track(Place place)
         {
-            LastArrival=Target.Live(place,systemNode,leaf);
+            LastArrival=Target.Live(place,systemNode,leaf,station);
             return place;
         }
-        if (station != null) return Track(station);
+        if (station == Place.Orbituary) return Track(station);
+        if (station == Place.Pyam && name.Length==0) name=Target.Pyam;
 
         string system = systemNode.DisplayName.Trim();
         var context = new List<string>();
@@ -103,7 +107,7 @@ internal sealed class ArrivalTracker
         }
         if (system.Length > 0) context.Add(system);
         string root = systemNode.Id + " " + system;
-        Motion motion = root.Contains("pyro", StringComparison.OrdinalIgnoreCase) ? Motion.Glitch :
+        Motion motion = station!=null || root.Contains("pyro", StringComparison.OrdinalIgnoreCase) ? Motion.Glitch :
             root.Contains("nyx", StringComparison.OrdinalIgnoreCase) ? Motion.Eclipse : Motion.Fade;
         return Track(new(name, string.Join("  ·  ",context), motion));
     }

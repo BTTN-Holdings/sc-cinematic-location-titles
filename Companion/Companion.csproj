@@ -9,7 +9,7 @@
     <RootNamespace>Cinematic</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>orbit.ico</ApplicationIcon>
-    <Version>0.3.0</Version>
+    <Version>0.3.2</Version>
     <PublishReadyToRun>false</PublishReadyToRun>
     <NuGetAudit>true</NuGetAudit>
   </PropertyGroup>

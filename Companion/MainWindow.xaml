@@ -35,44 +35,39 @@
     </Button>
    </Grid>
   </Border>
-  <Grid Margin="0,11,0,20" Height="58">
-   <Grid.ColumnDefinitions>
-    <ColumnDefinition Width="1.02*"/><ColumnDefinition Width="1.46*"/><ColumnDefinition Width="1.07*"/>
-    <ColumnDefinition Width=".94*"/><ColumnDefinition Width="1.04*"/>
-   </Grid.ColumnDefinitions>
-   <Button x:Name="Orbituary" Grid.Column="0" Tag="3" Padding="3,6" Margin="0,0,4,0" Click="Sample" AutomationProperties.Name="Preview Orbituary in Pyro">
+  <UniformGrid x:Name="Samples" Columns="3" Margin="0,11,0,20" Height="58">
+   <Button x:Name="Orbituary" Tag="3" Padding="3,6" Margin="0,0,4,0" Click="Sample" AutomationProperties.Name="Preview Orbituary in Pyro">
     <StackPanel>
      <TextBlock Text="Orbituary" FontSize="13" HorizontalAlignment="Center"/>
      <TextBlock x:Name="OrbituarySub" FontSize="11.5" Margin="0,3,0,0" HorizontalAlignment="Center" FontWeight="Normal" Foreground="#FFCA75"/>
     </StackPanel>
    </Button>
-   <Button x:Name="Supervisor" Grid.Column="1" Tag="4" Padding="3,6" Margin="4,0" Click="Sample" AutomationProperties.Name="Preview PYAM-SUPVISR-3-4 in Pyro">
-    <StackPanel>
-     <TextBlock Text="PYAM-SUPVISR-3-4" FontSize="13" HorizontalAlignment="Center"/>
-     <TextBlock x:Name="SupervisorSub" FontSize="11.5" Margin="0,3,0,0" HorizontalAlignment="Center" FontWeight="Normal" Foreground="#FFCA75"/>
-    </StackPanel>
-   </Button>
-   <Button x:Name="Pyro" Grid.Column="2" Tag="2" Padding="3,6" Margin="4,0" Click="Sample" AutomationProperties.Name="Preview Ruin Station in Pyro">
-    <StackPanel>
-     <TextBlock Text="Ruin Station" FontSize="13" HorizontalAlignment="Center"/>
-     <TextBlock x:Name="PyroSub" FontSize="11.5" Margin="0,3,0,0" HorizontalAlignment="Center" FontWeight="Normal" Foreground="#FFCA75"/>
-    </StackPanel>
-   </Button>
-   <Button x:Name="Nyx" Grid.Column="3" Tag="0" Padding="3,6" Margin="4,0" Click="Sample" AutomationProperties.Name="Preview Levski in Nyx">
+   <Button x:Name="Nyx" Tag="0" Padding="3,6" Margin="4,0" Click="Sample" AutomationProperties.Name="Preview Levski in Nyx">
     <StackPanel>
      <TextBlock Text="Levski" FontSize="13" HorizontalAlignment="Center"/>
      <TextBlock x:Name="NyxSub" FontSize="11.5" Margin="0,3,0,0" HorizontalAlignment="Center" FontWeight="Normal" Foreground="#85DFFF"/>
     </StackPanel>
    </Button>
-   <Button x:Name="Stanton" Grid.Column="4" Tag="1" Padding="3,6" Margin="4,0,0,0" Click="Sample" AutomationProperties.Name="Preview Orison in Stanton">
+   <Button x:Name="Stanton" Tag="1" Padding="3,6" Margin="4,0,0,0" Click="Sample" AutomationProperties.Name="Preview Orison in Stanton">
     <StackPanel>
      <TextBlock Text="Orison" FontSize="13" HorizontalAlignment="Center"/>
      <TextBlock x:Name="StantonSub" FontSize="11.5" Margin="0,3,0,0" HorizontalAlignment="Center" FontWeight="Normal" Foreground="#88F1C6"/>
     </StackPanel>
    </Button>
-  </Grid>
+  </UniformGrid>
   <Grid>
-   <Grid.ColumnDefinitions><ColumnDefinition Width="1.2*"/><ColumnDefinition Width="1*"/></Grid.ColumnDefinitions>
+   <Grid.Resources>
+    <ControlTemplate x:Key="Switch" TargetType="CheckBox">
+      <Border x:Name="Track" Background="#464855" CornerRadius="13" Width="46" Height="26">
+       <Ellipse x:Name="Thumb" Fill="White" Margin="4" HorizontalAlignment="Left" Width="18" Height="18"/>
+      </Border>
+      <ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True">
+       <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/><Setter TargetName="Thumb" Property="Fill" Value="#211936"/>
+       <Setter TargetName="Track" Property="Background" Value="#C3AEFF"/>
+      </Trigger></ControlTemplate.Triggers>
+     </ControlTemplate>
+   </Grid.Resources>
+   <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="131"/><ColumnDefinition Width="157"/><ColumnDefinition Width="105"/></Grid.ColumnDefinitions>
    <StackPanel Margin="0,0,24,0">
     <TextBlock Text="Title font" FontWeight="SemiBold" Margin="0,0,0,8"/>
     <ComboBox x:Name="TypefacePicker" AutomationProperties.Name="Title font for all systems" Height="39" MaxDropDownHeight="220"
@@ -81,24 +76,26 @@
 
     </ComboBox>
    </StackPanel>
-   <Grid Grid.Column="1">
-    <StackPanel VerticalAlignment="Center">
-     <TextBlock Text="System effects" FontWeight="SemiBold" Margin="0,0,0,5"/>
-     <TextBlock x:Name="EffectsText" Text="Automatic by system" Foreground="{StaticResource Quiet}" FontSize="13"/>
+   <StackPanel Grid.Column="1" Margin="0,0,22,0">
+    <TextBlock Text="Alignment" FontWeight="SemiBold" Margin="0,0,0,8"/>
+    <ComboBox x:Name="AlignmentPicker" Height="39" AutomationProperties.Name="Title and subtitle alignment" SelectionChanged="Change"/>
+   </StackPanel>
+   <StackPanel Grid.Column="2">
+    <TextBlock Text="Star system effects" FontWeight="SemiBold" Margin="0,0,0,8"/>
+    <StackPanel Orientation="Horizontal" Height="39">
+     <CheckBox x:Name="Effects" IsChecked="True" VerticalAlignment="Center" Cursor="Hand"
+       AutomationProperties.Name="Star system effects" Template="{StaticResource Switch}" Checked="Change" Unchecked="Change"/>
+     <TextBlock x:Name="EffectsText" VerticalAlignment="Center" Margin="9,0,0,0" Foreground="{StaticResource Quiet}" FontSize="13"/>
     </StackPanel>
-    <CheckBox x:Name="Effects" IsChecked="True" HorizontalAlignment="Right" VerticalAlignment="Center" Cursor="Hand"
-       AutomationProperties.Name="System effects" Checked="Change" Unchecked="Change">
-     <CheckBox.Template><ControlTemplate TargetType="CheckBox">
-      <Border x:Name="Track" Background="#464855" CornerRadius="13" Width="46" Height="26">
-       <Ellipse x:Name="Thumb" Fill="White" Margin="4" HorizontalAlignment="Left" Width="18" Height="18"/>
-      </Border>
-      <ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True">
-       <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/><Setter TargetName="Thumb" Property="Fill" Value="#211936"/>
-       <Setter TargetName="Track" Property="Background" Value="#C3AEFF"/>
-      </Trigger></ControlTemplate.Triggers>
-     </ControlTemplate></CheckBox.Template>
-    </CheckBox>
-   </Grid>
+   </StackPanel>
+   <StackPanel Grid.Column="3">
+    <TextBlock Text="Drop shadow" FontWeight="SemiBold" Margin="0,0,0,8"/>
+    <StackPanel Orientation="Horizontal" Height="39">
+     <CheckBox x:Name="Shadows" IsChecked="True" VerticalAlignment="Center" Cursor="Hand" ToolTip="Add a shadow to the title and subtitle"
+       AutomationProperties.Name="Drop shadow" Template="{StaticResource Switch}" Checked="Change" Unchecked="Change"/>
+     <TextBlock x:Name="ShadowText" VerticalAlignment="Center" Margin="9,0,0,0" Foreground="{StaticResource Quiet}" FontSize="13"/>
+    </StackPanel>
+   </StackPanel>
   </Grid>
   <Border Height="1" Background="#2D2F38" Margin="0,21,0,17"/>
   <DockPanel>
@@ -108,12 +105,24 @@
   <TextBlock x:Name="Hint" Text="Read-only on this PC. Your passphrase is never saved." Margin="0,4,0,12" Foreground="{StaticResource Quiet}" FontSize="13"/>
   <DockPanel Height="42">
    <Button x:Name="Connect" DockPanel.Dock="Right" Margin="10,0,0,0" Width="122" Background="{StaticResource Purple}" Foreground="#1A1429" BorderBrush="{StaticResource Purple}" Content="Connect" Click="Toggle"/>
-   <Border Background="#191B22" CornerRadius="7" BorderBrush="#373944" BorderThickness="1" Padding="12,0">
-    <Grid>
+   <Border Background="#191B22" CornerRadius="7" BorderBrush="#373944" BorderThickness="1" Padding="12,0,3,0">
+    <DockPanel LostKeyboardFocus="Mask">
+     <Button DockPanel.Dock="Right" x:Name="Eye" Width="36" Height="34" Padding="0" Background="Transparent" BorderBrush="Transparent"
+      ToolTip="Hold to show passphrase" AutomationProperties.Name="Hold to show passphrase"
+      PreviewMouseLeftButtonDown="PressEye" PreviewMouseLeftButtonUp="ReleaseEye" MouseLeave="Mask" LostMouseCapture="Mask"
+      PreviewKeyDown="EyeKey" PreviewKeyUp="EyeKey">
+      <Path Data="M1,9 Q11,-5 21,9 Q11,23 1,9 Z M14,9 A3,3 0 1 1 8,9 A3,3 0 1 1 14,9" Stroke="#C3AEFF" StrokeThickness="1.6" Stretch="Uniform" Width="20"/>
+     </Button>
+     <Grid ClipToBounds="True">
      <TextBlock x:Name="Placeholder" Text="Game Telemetry Passphrase" Foreground="#999BAD" VerticalAlignment="Center"/>
      <PasswordBox x:Name="Secret" Background="Transparent" BorderThickness="0" Foreground="White" CaretBrush="White" PasswordChar="●"
        VerticalContentAlignment="Center" PasswordChanged="SecretChanged" KeyDown="SecretKey" AutomationProperties.Name="Game Telemetry Passphrase"/>
-    </Grid>
+     <ScrollViewer x:Name="Revealed" Visibility="Collapsed" IsHitTestVisible="False" Focusable="False"
+       HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" VerticalAlignment="Center">
+      <TextBlock x:Name="ClearText" Foreground="White"/>
+     </ScrollViewer>
+     </Grid>
+    </DockPanel>
    </Border>
   </DockPanel>
   <Border Background="#191B22" CornerRadius="8" Padding="14,11" Margin="0,16,0,0">

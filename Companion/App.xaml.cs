@@ -7,7 +7,7 @@ namespace Cinematic;
 public partial class App : Application
 {
     // Allow an older connected build to keep streaming until the player switches over.
-    readonly Mutex instance = new(false, @"Local\SC.Cinematic.LocationTitles.v0.3");
+    readonly Mutex instance = new(false, @"Local\SC.Cinematic.LocationTitles.v0.3.2");
     [DllImport("user32.dll")] static extern bool ShowWindowAsync(nint hwnd,int command);
 
     protected override void OnStartup(StartupEventArgs e)

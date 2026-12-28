@@ -85,11 +85,13 @@ internal sealed class Overlay : Window
         follow.Stop(); title.Stop();
         if (IsVisible) Hide();
     }
-    internal void Play(nint target,nint settings,Place place,string font,bool effects)
+    internal void Play(nint target,nint settings,Place place,string font,bool effects,bool shadow=true,bool left=false)
     {
         Stop();
         if (target == 0) return;
         game=target; companion=settings;
+        title.DropShadow=shadow;
+        title.AlignLeft=left;
         title.Play(place,font,effects);
         Align(); follow.Start();
     }

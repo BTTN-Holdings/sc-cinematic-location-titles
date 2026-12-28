@@ -12,7 +12,7 @@ internal static class Telemetry
 
     // Only the test harness supplies a different loopback port.
     internal static async Task Listen(string phrase, Action connected, Action<Target> arrival,
-        CancellationToken cancel, int port = GamePort)
+        CancellationToken cancel, int port = GamePort, LocationSearch? locations=null)
     {
         using var handler = new SocketsHttpHandler {
             UseProxy = false, AllowAutoRedirect = false, UseCookies = false,
@@ -25,7 +25,7 @@ internal static class Telemetry
         timeout.CancelAfter(TimeSpan.FromSeconds(8));
         var headers = new Metadata { { "authorization", "Bearer " + phrase } };
         using var stream = client.TelemetryStream(new TelemetryStreamRequest(), headers, cancellationToken:timeout.Token);
-        var tracker = new ArrivalTracker();
+        var tracker = new ArrivalTracker(locations);
         var clock = Stopwatch.StartNew();
         bool first = true;
         ulong? previous = null;
